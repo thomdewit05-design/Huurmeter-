@@ -158,12 +158,15 @@ public enum Vragenlijst {
             let p = "badkamer\(i)"
             let bestaat: @Sendable (WoningConcept) -> Bool = { $0.aantal("badkamers") >= i }
             let extra: @Sendable (WoningConcept) -> Bool = {
-                $0.aantal("badkamers") >= i && $0.ja("\(p).voldoetEisen") && $0.aantal("\(p).douches") + $0.aantal("\(p).baden") > 0
+                $0.aantal("badkamers") >= i && $0.ja("\(p).voldoetEisen") && $0.aantal("\(p).douches") + $0.aantal("\(p).baden") + $0.aantal("\(p).badDouches") > 0
             }
             let n = maximumBadkamers > 1 ? " (badkamer \(i))" : ""
             vragen += [
                 Vraag("\(p).douches", rubriek: "6", "Aantal douches\(n)", type: .aantal(maximum: 3), foto: true, zichtbaar: bestaat),
                 Vraag("\(p).baden", rubriek: "6", "Aantal baden\(n)", type: .aantal(maximum: 2), foto: true, zichtbaar: bestaat),
+                Vraag("\(p).badDouches", rubriek: "6", "Aantal bad/douchecombinaties\(n)",
+                      uitleg: "Een bad en douche als één geheel, zoals een bad met een vaste douchewand. Een los bad en een losse douche vult u hierboven apart in.",
+                      type: .aantal(maximum: 2), foto: true, zichtbaar: bestaat),
                 Vraag("\(p).wastafels", rubriek: "6", "Aantal gewone wastafels\(n)", type: .aantal(maximum: 4), zichtbaar: bestaat),
                 Vraag("\(p).meerpersoonswastafels", rubriek: "6", "Aantal dubbele wastafels\(n)",
                       uitleg: "Minstens 70 cm breed en met twee kranen.", type: .aantal(maximum: 2), zichtbaar: bestaat),

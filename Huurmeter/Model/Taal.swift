@@ -32,6 +32,9 @@ enum Weergave {
             let zonder = Opmaak.euro(u.maximaleHuurZonderOpslag ?? max)
             regels.append(String(localized: "Inclusief \(pct)% opslag (\(zonder) zonder opslag)."))
         }
+        if u.wozPrijsopslag > 0 {
+            regels.append(String(localized: "Inclusief \(Opmaak.euro(u.wozPrijsopslag)) WOZ-prijsopslag."))
+        }
         guard let huur = kaleHuur, let verschil = u.verschilPerMaand, let perJaar = u.verschilPerJaar else {
             regels.append(String(localized: "Vul uw kale huur in om het verschil te zien."))
             return Opmaak.Samenvatting(kop: String(localized: "\(u.totaal) punten · \(seg)"), regels: regels, teVeel: false)

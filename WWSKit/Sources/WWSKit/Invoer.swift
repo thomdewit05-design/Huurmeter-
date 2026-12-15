@@ -111,6 +111,8 @@ public struct SanitaireRuimteInvoer: Codable, Sendable {
     public var meerpersoonswastafels: Int
     public var douches: Int
     public var baden: Int
+    /// Bad/douchecombinaties: bad en douche als één voorziening (rubriek 6: 7 punten).
+    public var badDouchecombinaties: Int = 0
     /// Voldoet de bad-/doucheruimte aan de eisen uit toelichting 6.2 (waterdichte vloer, vrije hoogte,
     /// betegeling, wastafel met mengkraan en spiegel, douche/bad met warm en koud water)?
     public var voldoetAanEisenBadruimte: Bool
@@ -119,7 +121,9 @@ public struct SanitaireRuimteInvoer: Codable, Sendable {
 
     public init(naam: String, soort: SanitaireRuimteSoort, staandeToiletten: Int = 0, hangendeToiletten: Int = 0,
                 wastafels: Int = 0, meerpersoonswastafels: Int = 0, douches: Int = 0, baden: Int = 0,
+                badDouchecombinaties: Int = 0,
                 voldoetAanEisenBadruimte: Bool = false, voorzieningen: [String: Int] = [:]) {
+        self.badDouchecombinaties = badDouchecombinaties
         self.naam = naam; self.soort = soort
         self.staandeToiletten = staandeToiletten; self.hangendeToiletten = hangendeToiletten
         self.wastafels = wastafels; self.meerpersoonswastafels = meerpersoonswastafels
@@ -129,7 +133,7 @@ public struct SanitaireRuimteInvoer: Codable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case naam, soort, staandeToiletten, hangendeToiletten, wastafels, meerpersoonswastafels
-        case douches, baden, voldoetAanEisenBadruimte, voorzieningen
+        case douches, baden, badDouchecombinaties, voldoetAanEisenBadruimte, voorzieningen
     }
 
     public init(from d: Decoder) throws {
@@ -142,6 +146,7 @@ public struct SanitaireRuimteInvoer: Codable, Sendable {
         meerpersoonswastafels = try c.decodeIfPresent(Int.self, forKey: .meerpersoonswastafels) ?? 0
         douches = try c.decodeIfPresent(Int.self, forKey: .douches) ?? 0
         baden = try c.decodeIfPresent(Int.self, forKey: .baden) ?? 0
+        badDouchecombinaties = try c.decodeIfPresent(Int.self, forKey: .badDouchecombinaties) ?? 0
         voldoetAanEisenBadruimte = try c.decodeIfPresent(Bool.self, forKey: .voldoetAanEisenBadruimte) ?? false
         voorzieningen = try c.decodeIfPresent([String: Int].self, forKey: .voorzieningen) ?? [:]
     }

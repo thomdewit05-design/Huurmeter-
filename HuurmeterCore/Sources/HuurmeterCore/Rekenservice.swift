@@ -92,6 +92,9 @@ public enum Opmaak {
         if u.prijsopslag > 0 {
             regels.append("Inclusief \(getal(u.prijsopslag * 100, decimalen: 0))% opslag (\(euro(u.maximaleHuurZonderOpslag ?? max)) zonder opslag).")
         }
+        if u.wozPrijsopslag > 0 {
+            regels.append("Inclusief \(euro(u.wozPrijsopslag)) WOZ-prijsopslag.")
+        }
         guard let huur = kaleHuur, let verschil = u.verschilPerMaand, let perJaar = u.verschilPerJaar else {
             regels.append("Vul uw kale huur in om het verschil te zien.")
             return Samenvatting(kop: "\(u.totaal) punten · \(segment(u.segment))", regels: regels, teVeel: false)

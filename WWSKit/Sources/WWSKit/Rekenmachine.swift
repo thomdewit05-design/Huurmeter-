@@ -32,7 +32,7 @@ public struct Rekenmachine: Sendable {
         let r8 = rubriek8(w)
         let r9 = try rubriek9(w)
         let r10 = rubriek10(w)
-        var woz = try rubriek11Basis(w)
+        var woz = try rubriek11Basis(w, waarschuwingen: &waarschuwingen)
         let som1tot10 = [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10].map(\.punten).reduce(0, +)
         let r12 = rubriek12(w, som1tot11_1: som1tot10 + woz.punten)
 
@@ -51,9 +51,13 @@ public struct Rekenmachine: Sendable {
         // 11.3 Cap op de WOZ
         let overig = som1tot10 + r12.punten
         var totaal = Afronding.heel(overig + woz.punten)
+        let totaalZonderCap = totaal
+        var vangnetToegepast = false
         let cap = r.r11.cap
         if woz.kleineWoning {
             woz.stappen.append("11.3: de cap op de WOZ geldt niet voor woningen als bedoeld in 11.1 onder a.")
+        } else if woz.minimumToegepast && (r.r11.minimumIsOndergrens ?? false) {
+            woz.stappen.append("11.3: de cap op de WOZ geldt niet als met de minimale WOZ-waarde is gerekend.")
         } else if totaal < cap.geldtVanafTotaal {
             woz.stappen.append("11.3: totaal zonder cap is \(NL.getal(totaal)) punten (< \(NL.getal(cap.geldtVanafTotaal))), de cap op de WOZ geldt niet.")
         } else {
@@ -66,6 +70,7 @@ public struct Rekenmachine: Sendable {
                 if totaal < cap.geldtVanafTotaal {
                     woz.stappen.append("11.3: door de cap komt het totaal op \(NL.getal(totaal)), lager dan \(NL.getal(cap.geldtVanafTotaal)); dan geldt een waardering van \(NL.getal(cap.vangnetTotaal)) punten.")
                     totaal = cap.vangnetTotaal
+                    vangnetToegepast = true
                 }
             } else {
                 woz.stappen.append("11.3: aandeel WOZ-punten is niet groter dan \(NL.getal(cap.maximumAandeel * 100))%, geen begrenzing.")
@@ -101,7 +106,22 @@ public struct Rekenmachine: Sendable {
         if seg != .vrij {
             opslag = prijsopslag(w, segment: seg, peildatum: peildatum, stappen: &opslagStappen)
         }
-        let maxHuur = maxZonder.map { Afronding.centen($0 * (1 + opslag)) }
+        // Vanaf 2027 (Borv): WOZ-prijsopslag = huurgrens bij het puntenaantal zonder cap min de grens bij het vangnet
+        // (186 punten), opgeteld na de procentuele opslagen. Verandert het segment niet.
+        var wozOpslag = 0.0
+        if seg != .vrij, vangnetToegepast, r.r11.prijsopslagBijCap ?? false {
+            let zonderCap = Int(totaalZonderCap + extraPunten)
+            guard let hoog = regels.maximaleHuurprijs.bedrag(bijPunten: zonderCap),
+                  let laag = regels.maximaleHuurprijs.bedrag(bijPunten: Int(cap.vangnetTotaal)) else {
+                throw WWSFout.nietEenduidig("de WOZ-prijsopslag is niet te bepalen: de huurprijstabel in de bron loopt niet tot \(zonderCap) punten")
+            }
+            wozOpslag = Afronding.centen(hoog - laag)
+            opslagStappen.append("WOZ-prijsopslag: zonder de cap op de WOZ \(zonderCap) punten (\(NL.euro(hoog))), met de cap \(NL.getal(cap.vangnetTotaal)) punten (\(NL.euro(laag))): + \(NL.euro(wozOpslag)).")
+        }
+        let maxHuur = maxZonder.map { Afronding.centen($0 * (1 + opslag) + wozOpslag) }
+        if let tekst = regels.maximaleHuurprijs.twijfel?[String(totaalPunten)], seg != .vrij {
+            waarschuwingen.append(tekst)
+        }
         if seg == .vrij {
             opslagStappen.append("Vrije sector: er geldt geen maximale huurprijs, dus ook geen prijsopslag.")
         }
@@ -130,6 +150,7 @@ public struct Rekenmachine: Sendable {
             regelsetJaar: regels.regelsetJaar, peildatum: peildatum, rubrieken: rubrieken,
             somRubrieken: som, totaal: totaalPunten, segment: seg,
             maximaleHuurZonderOpslag: maxZonder, prijsopslag: opslag, prijsopslagStappen: opslagStappen,
+            wozPrijsopslag: wozOpslag,
             maximaleHuur: maxHuur, verschilPerMaand: verschil, verschilPerJaar: verschil.map { Afronding.centen($0 * 12) },
             termijnAanvangshuur: termijn, waarschuwingen: waarschuwingen)
     }
@@ -388,10 +409,17 @@ public struct Rekenmachine: Sendable {
         if meer > 0 { stappen.append("\(s.naam): meerpersoonswastafel(s) = \(NL.punten(meer)).") }
         algemeen += wast + meer
 
-        let paren = min(s.baden, s.douches)
-        let doucheBad = Double(paren) * regel.badEnDouche + Double(s.baden - paren) * regel.bad + Double(s.douches - paren) * regel.douche
+        // Tot en met 2026 telde een bad met een aparte douche samen als "bad/douche" (7). Vanaf 2027 tellen ze
+        // los (4 + 6) en geldt 7 punten alleen voor een bad/douchecombinatie als één voorziening.
+        let los = regel.losBadEnDoucheOptellen ?? false
+        let paren = los ? 0 : min(s.baden, s.douches)
+        let doucheBad = Double(paren + s.badDouchecombinaties) * regel.badEnDouche
+            + Double(s.baden - paren) * regel.bad + Double(s.douches - paren) * regel.douche
         if doucheBad > 0 {
-            stappen.append("\(s.naam): \(paren > 0 ? "bad en aparte douche" : (s.baden > 0 ? "bad" : "douche")) = \(NL.punten(doucheBad)).")
+            let wat = paren > 0 ? "bad en aparte douche"
+                : (s.badDouchecombinaties > 0 && s.baden + s.douches == 0 ? "bad/douchecombinatie"
+                   : (s.baden > 0 && s.douches > 0 ? "bad en douche (apart geteld)" : (s.baden > 0 ? "bad" : (s.douches > 0 ? "douche" : "bad en douche"))))
+            stappen.append("\(s.naam): \(wat) = \(NL.punten(doucheBad)).")
         }
         algemeen += doucheBad
 
@@ -471,7 +499,9 @@ public struct Rekenmachine: Sendable {
         }
         if prive.isEmpty && gem.isEmpty {
             p = -regel.aftrekGeenBuitenruimte
-            stappen.append("Geen buitenruimte: af \(NL.punten(regel.aftrekGeenBuitenruimte)).")
+            stappen.append(regel.aftrekGeenBuitenruimte > 0
+                           ? "Geen buitenruimte: af \(NL.punten(regel.aftrekGeenBuitenruimte))."
+                           : "Geen buitenruimte: 0 punten (de aftrek is per 2027 vervallen).")
         } else if p > regel.maximum {
             stappen.append("Totaal \(NL.getal(p)), maximaal \(NL.punten(regel.maximum)).")
             p = regel.maximum
@@ -542,6 +572,8 @@ public struct Rekenmachine: Sendable {
         var punten: Double
         var stappen: [String]
         var kleineWoning: Bool
+        /// De minimale WOZ-waarde is gebruikt; dan geldt de cap op de WOZ niet.
+        var minimumToegepast = false
     }
 
     /// WOZ-oppervlakte: vertrekken, overige ruimten en type I-parkeerplekken, afgerond op hele m².
@@ -555,12 +587,13 @@ public struct Rekenmachine: Sendable {
         return Afronding.heel(som)
     }
 
-    func rubriek11Basis(_ w: WoningInvoer) throws -> WozTussen {
+    func rubriek11Basis(_ w: WoningInvoer, waarschuwingen: inout [String]) throws -> WozTussen {
         let regel = regels.rubrieken.r11
         var stappen: [String] = []
         let waarde: Double
         let cohort: Regelset.Woz.Cohort
-        let standaard = regel.cohorten.first(where: \.ookVoorTaxatieEnMinimum)!
+        let nietBekend = "de rekencijfers voor \(regels.regelsetJaar) zijn nog niet gepubliceerd; vul de WOZ-waarde van de laatste WOZ-beschikking in, of werk de app bij zodra ze bekend zijn"
+        var minimumToegepast = false
         if let wz = w.woz.waarde {
             guard let pd = w.woz.waardepeildatum else {
                 throw WWSFout.ongeldigeInvoer("de waardepeildatum van de WOZ-beschikking is nodig")
@@ -568,13 +601,30 @@ public struct Rekenmachine: Sendable {
             guard let c = regel.cohorten.first(where: { $0.waardepeildatum == pd }) else {
                 throw WWSFout.ongeldigeInvoer("geen rekencijfers voor WOZ-waardepeildatum \(pd) in regelset \(regels.regelsetJaar)")
             }
-            waarde = wz; cohort = c
+            cohort = c
             stappen.append("WOZ-waarde \(NL.euro(wz)) (waardepeildatum \(pd)).")
+            if regel.minimumIsOndergrens ?? false {
+                if let minimum = regel.minimumwaarde {
+                    if wz < minimum {
+                        waarde = minimum; minimumToegepast = true
+                        stappen.append("Lager dan de minimale WOZ-waarde: gerekend met \(NL.euro(minimum)).")
+                    } else { waarde = wz }
+                } else {
+                    waarde = wz
+                    waarschuwingen.append("De minimale WOZ-waarde voor \(regels.regelsetJaar) is nog niet gepubliceerd. Is uw WOZ-waarde lager dan dat minimum, dan telt het minimum en krijgt de woning meer punten dan hier berekend.")
+                }
+            } else { waarde = wz }
         } else if let t = w.woz.taxatiewaarde {
+            guard let standaard = regel.cohorten.first(where: \.ookVoorTaxatieEnMinimum) else {
+                throw WWSFout.nietEenduidig("voor een taxatiewaarde: \(nietBekend)")
+            }
             waarde = t * regel.taxatieFactor; cohort = standaard
             stappen.append("Geen WOZ-waarde: \(NL.getal(regel.taxatieFactor * 100))% van de taxatiewaarde \(NL.euro(t)) = \(NL.euro(waarde)).")
         } else {
-            waarde = regel.minimumwaarde; cohort = standaard
+            guard let minimum = regel.minimumwaarde, let standaard = regel.cohorten.first(where: \.ookVoorTaxatieEnMinimum) else {
+                throw WWSFout.nietEenduidig("zonder WOZ-waarde telt de minimale WOZ-waarde, maar \(nietBekend)")
+            }
+            waarde = minimum; cohort = standaard; minimumToegepast = true
             stappen.append("Geen WOZ-waarde of taxatie: minimumwaarde \(NL.euro(waarde)).")
         }
 
@@ -588,13 +638,19 @@ public struct Rekenmachine: Sendable {
         let klein = opp < kw.oppervlakteKleinerDanM2 && kw.bouwjaren.contains(w.bouwjaar) && w.coropAmsterdamOfUtrecht
         var perM2 = waarde / opp
         if regel.waardePerM2AfrondenOpCenten { perM2 = Afronding.centen(perM2) }
-        let deler = klein ? cohort.delerPerM2KleineWoning : cohort.delerPerM2
+        // Vanaf 2027: klein rijksmonument (kleiner dan de grens) rekent met een eigen deler.
+        var kleinMonument = false
+        var deler = klein ? cohort.delerPerM2KleineWoning : cohort.delerPerM2
+        if !klein, let km = regel.kleinRijksmonument, let d = cohort.delerPerM2KleinRijksmonument,
+           w.monument == .rijksmonument, opp < km.oppervlakteKleinerDanM2 {
+            deler = d; kleinMonument = true
+        }
         let deel2 = perM2 / deler
-        stappen.append("\(NL.euro(waarde)) / \(NL.m2(opp, decimalen: 0)) = \(NL.euro(perM2)) per m²; / \(NL.euro(deler))\(klein ? " (kleine woning, 11.1 onder a)" : "") = \(NL.getal(deel2)).")
+        stappen.append("\(NL.euro(waarde)) / \(NL.m2(opp, decimalen: 0)) = \(NL.euro(perM2)) per m²; / \(NL.euro(deler))\(klein ? " (kleine woning, 11.1 onder a)" : (kleinMonument ? " (klein rijksmonument)" : "")) = \(NL.getal(deel2)).")
 
         let p = Afronding.rubriek(deel1 + deel2)
         stappen.append("Samen \(NL.getal(deel1 + deel2)), afgerond \(NL.punten(p)).")
-        return WozTussen(punten: p, stappen: stappen, kleineWoning: klein)
+        return WozTussen(punten: p, stappen: stappen, kleineWoning: klein, minimumToegepast: minimumToegepast)
     }
 
     // MARK: - Rubriek 12

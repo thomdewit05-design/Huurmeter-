@@ -109,6 +109,9 @@ public enum Brief {
         let opslag = u.prijsopslag > 0
             ? " Daarin is een opslag van \(Opmaak.getal(u.prijsopslag * 100, decimalen: 0))% meegenomen (artikel 8a Besluit huurprijzen woonruimte)."
             : ""
+        let wozOpslag = u.wozPrijsopslag > 0
+            ? " Daarin is een WOZ-prijsopslag van \(Opmaak.euro(u.wozPrijsopslag)) meegenomen."
+            : ""
 
         var alinea: [String] = [
             "[Uw naam]\n[Uw adres]\n[Postcode en plaats]",
@@ -117,7 +120,7 @@ public enum Brief {
             "Betreft: kale huur van \(adres)",
             "Geachte [naam verhuurder],",
             "Ik huur\(sinds) de woning aan \(adres). De kale huur is \(Opmaak.euro(huur)) per maand.",
-            "Ik heb de kwaliteit van de woning gewaardeerd volgens het woningwaarderingsstelsel uit bijlage I van het Besluit huurprijzen woonruimte. De woning komt uit op \(u.totaal) punten. Bij dat aantal punten hoort in \(u.regelsetJaar) een maximale kale huur van \(Opmaak.euro(max)) per maand.\(opslag)",
+            "Ik heb de kwaliteit van de woning gewaardeerd volgens het woningwaarderingsstelsel uit bijlage I van het Besluit huurprijzen woonruimte. De woning komt uit op \(u.totaal) punten. Bij dat aantal punten hoort in \(u.regelsetJaar) een maximale kale huur van \(Opmaak.euro(max)) per maand.\(opslag)\(wozOpslag)",
             "Mijn kale huur is daarmee \(Opmaak.euro(verschil)) per maand hoger dan de maximale huur. De puntentelling per onderdeel vindt u in de bijlage.",
             "Ik verzoek u de kale huur te verlagen naar \(Opmaak.euro(max)) per maand. Graag ontvang ik binnen zes weken uw schriftelijke reactie.",
         ]

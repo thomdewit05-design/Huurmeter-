@@ -163,6 +163,9 @@ public struct Regelset: Codable, Sendable {
         public let douche: Double
         public let bad: Double
         public let badEnDouche: Double
+        /// Vanaf 2027 (Borv): een los bad en een losse douche tellen apart (4 + 6); `badEnDouche` geldt dan
+        /// alleen voor een bad/douchecombinatie als één voorziening.
+        public let losBadEnDoucheOptellen: Bool?
         public let voorzieningenBadruimte: [String: Double]
         public let kastruimteMaximumPerRuimte: Double
         public let stopcontactMaximumPerWastafel: Double
@@ -210,7 +213,14 @@ public struct Regelset: Codable, Sendable {
 
     public struct Woz: Codable, Sendable {
         public let titel: String
-        public let minimumwaarde: Double
+        /// Nil: voor dit jaar nog niet gepubliceerd; de app rekent er dan niet mee.
+        public let minimumwaarde: Double?
+        /// Vanaf 2027 (Borv): er kan nooit met een lagere waarde dan de minimale WOZ-waarde worden gerekend.
+        public let minimumIsOndergrens: Bool?
+        /// Vanaf 2027: afwijkende deler voor kleine rijksmonumenten.
+        public let kleinRijksmonument: KleinRijksmonument?
+        /// Vanaf 2027: WOZ-prijsopslag als de cap op de WOZ het totaal terugbrengt naar het vangnet.
+        public let prijsopslagBijCap: Bool?
         public let taxatieFactor: Double
         public let cohorten: [Cohort]
         public let kleineWoning: KleineWoning
@@ -224,7 +234,12 @@ public struct Regelset: Codable, Sendable {
             public let bedragPerPunt: Double
             public let delerPerM2: Double
             public let delerPerM2KleineWoning: Double
+            public let delerPerM2KleinRijksmonument: Double?
             public let ookVoorTaxatieEnMinimum: Bool
+        }
+
+        public struct KleinRijksmonument: Codable, Sendable {
+            public let oppervlakteKleinerDanM2: Double
         }
 
         public struct KleineWoning: Codable, Sendable {
@@ -295,6 +310,8 @@ public struct Regelset: Codable, Sendable {
         public let minimumPunten: Int
         public let bron: String
         public let tabel: [String: Double]
+        /// Puntenaantallen waarbij het bedrag in de bron twijfelachtig is, met uitleg voor de gebruiker.
+        public let twijfel: [String: String]?
 
         public func bedrag(bijPunten p: Int) -> Double? {
             tabel[String(max(p, minimumPunten))]
@@ -351,8 +368,9 @@ public enum RegelsetBibliotheek {
         guard r.maximaleHuurprijs.bedrag(bijPunten: r.segmenten.middenTotEnMetPunten) != nil else {
             throw WWSFout.ongeldigRegelbestand("huurprijstabel bevat de middenhuurgrens niet")
         }
-        guard r.rubrieken.r11.cohorten.filter(\.ookVoorTaxatieEnMinimum).count == 1 else {
-            throw WWSFout.ongeldigRegelbestand("precies één WOZ-cohort moet gelden voor taxatie- en minimumwaarden")
+        // Hooguit één cohort voor taxatie- en minimumwaarden; geen als de kengetallen van het jaar nog niet bekend zijn.
+        guard r.rubrieken.r11.cohorten.filter(\.ookVoorTaxatieEnMinimum).count <= 1, !r.rubrieken.r11.cohorten.isEmpty else {
+            throw WWSFout.ongeldigRegelbestand("hooguit één WOZ-cohort mag gelden voor taxatie- en minimumwaarden")
         }
         guard !r.bronnen.isEmpty else { throw WWSFout.ongeldigRegelbestand("geen bronnen") }
     }

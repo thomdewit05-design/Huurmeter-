@@ -9,11 +9,12 @@ final class RegelsetTests: XCTestCase {
 
     func testGeenRegelsetBuitenGeldigheid() {
         XCTAssertThrowsError(try RegelsetBibliotheek.regelset(op: Dag(2025, 12, 31)))
-        XCTAssertThrowsError(try RegelsetBibliotheek.regelset(op: Dag(2027, 1, 1)))
+        XCTAssertThrowsError(try RegelsetBibliotheek.regelset(op: Dag(2028, 1, 1)))
     }
 
     func testRekenmachineWeigertPeildatumBuitenRegelset() throws {
         XCTAssertThrowsError(try rekenmachine().bereken(basisWoning(), peildatum: Dag(2027, 1, 1)))
+        XCTAssertEqual(try RegelsetBibliotheek.regelset(op: Dag(2027, 1, 1)).regelsetJaar, 2027)
     }
 
     /// Controlewaarden uit de spec, vergeleken met de officiële tabel (Uitvoeringsregeling huurprijzen woonruimte, bijlage I).

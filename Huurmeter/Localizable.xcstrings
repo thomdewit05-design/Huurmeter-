@@ -261,6 +261,36 @@
         }
       }
     },
+    "Aantal bad/douchecombinaties": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of bath/shower combinations"
+          }
+        }
+      }
+    },
+    "Aantal bad/douchecombinaties (badkamer 1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of bath/shower combinations (bathroom 1)"
+          }
+        }
+      }
+    },
+    "Aantal bad/douchecombinaties (badkamer 2)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of bath/shower combinations (bathroom 2)"
+          }
+        }
+      }
+    },
     "Aantal kamers dat dit deelt: %@": {
       "localizations": {
         "en": {
@@ -1497,6 +1527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "A PDF file to take to your landlord or the Rent Tribunal, and a draft letter."
+          }
+        }
+      }
+    },
+    "Een bad en douche als één geheel, zoals een bad met een vaste douchewand. Een los bad en een losse douche vult u hierboven apart in.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bath and shower as one unit, such as a bath with a fixed shower screen. Enter a separate bath and a separate shower above."
           }
         }
       }
@@ -3197,6 +3237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Built-in appliances and extras (%lld)"
+          }
+        }
+      }
+    },
+    "Inclusief %@ WOZ-prijsopslag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Including a WOZ price premium of %@."
           }
         }
       }

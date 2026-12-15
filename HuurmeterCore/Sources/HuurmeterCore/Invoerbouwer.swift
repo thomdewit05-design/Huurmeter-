@@ -110,6 +110,7 @@ public enum Invoerbouwer {
                 staandeToiletten: c.ja("\(p).toiletStaand") ? 1 : 0, hangendeToiletten: c.ja("\(p).toiletHangend") ? 1 : 0,
                 wastafels: c.aantal("\(p).wastafels"), meerpersoonswastafels: c.aantal("\(p).meerpersoonswastafels"),
                 douches: c.aantal("\(p).douches"), baden: c.aantal("\(p).baden"),
+                badDouchecombinaties: c.aantal("\(p).badDouches"),
                 voldoetAanEisenBadruimte: c.ja("\(p).voldoetEisen"), voorzieningen: v))
         }
         for i in 0..<c.aantal("wastafels.overig") {

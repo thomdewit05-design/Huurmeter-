@@ -54,6 +54,8 @@ public struct Uitkomst: Codable, Sendable {
     /// Opgetelde prijsopslag als fractie (0,15 = 15%).
     public let prijsopslag: Double
     public let prijsopslagStappen: [String]
+    /// WOZ-prijsopslag in euro's (vanaf 2027, bij toepassing van de cap op de WOZ); zit al in `maximaleHuur`.
+    public var wozPrijsopslag: Double = 0
     /// Maximale huurprijsgrens inclusief prijsopslag. Nil in de vrije sector.
     public let maximaleHuur: Double?
     /// Huidige kale huur min maximale huur (positief = te veel). Nil als niet te bepalen.
