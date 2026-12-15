@@ -46,7 +46,7 @@ struct KamerView: View {
     @State private var f = KamerFormulier()
     @State private var geladen = false
     @State private var vooruit = true
-    private let regels = try? KamerRegels.laad()
+    private let regels = try? KamerRegels.laad(op: Dag(Date()))
 
     private var stap: KamerStap { KamerStap(rawValue: stapNummer) ?? .kamer }
 
@@ -390,7 +390,15 @@ struct KamerView: View {
     @ViewBuilder
     private var overigStap: some View {
         Section("Aftrekpunten") {
-            Toggle("Alleen bereikbaar via een kamer van de verhuurder, die zelf in de woning woont", isOn: $f.alleenViaVertrekVerhuurder)
+            if let r13 = regels?.r13, r13.viaPriveVertrekAnder != nil {
+                // Vanaf 2027: twee situaties, elk 4 punten aftrek.
+                Toggle("U moet door de privékamer van een ander om bij uw eigen ruimte te komen",
+                       isOn: Binding(get: { f.viaPriveVertrekAnder ?? false }, set: { f.viaPriveVertrekAnder = $0 }))
+                Toggle("Een ander moet door uw privékamer om bij zijn of haar ruimte te komen",
+                       isOn: Binding(get: { f.anderViaEigenPriveVertrek ?? false }, set: { f.anderViaEigenPriveVertrek = $0 }))
+            } else {
+                Toggle("Alleen bereikbaar via een kamer van de verhuurder, die zelf in de woning woont", isOn: $f.alleenViaVertrekVerhuurder)
+            }
             Toggle("Raam in de woonkamer kleiner dan 0,75 m²", isOn: $f.ruitKleinerDan075)
             Toggle("Onderkant raam woonkamer hoger dan 1,60 m", isOn: $f.kozijnHogerDan160)
         }
@@ -621,6 +629,9 @@ struct KamerFormulier: Codable, Hashable {
     var wozPeildatum = "2025-01-01"
     var coropGebied: String?
     var alleenViaVertrekVerhuurder = false
+    // Optioneel, zodat eerder bewaarde invoer zonder deze velden leesbaar blijft.
+    var viaPriveVertrekAnder: Bool?
+    var anderViaEigenPriveVertrek: Bool?
     var ruitKleinerDan075 = false
     var kozijnHogerDan160 = false
     var videoIntercom = false
@@ -668,6 +679,8 @@ struct KamerFormulier: Codable, Hashable {
         k.coropGebied = coropGebied
         k.videoIntercom = videoIntercom
         k.alleenViaVertrekVerhuurder = alleenViaVertrekVerhuurder
+        k.viaPriveVertrekAnder = viaPriveVertrekAnder ?? false
+        k.anderViaEigenPriveVertrek = anderViaEigenPriveVertrek ?? false
         k.ruitKleinerDan075 = ruitKleinerDan075
         k.kozijnHogerDan160 = kozijnHogerDan160
         k.monument = monument

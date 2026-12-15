@@ -110,6 +110,10 @@ public struct KamerInvoer: Codable, Sendable {
     public var laadpaalAdressen: Int?
     // Rubriek 13
     public var alleenViaVertrekVerhuurder: Bool = false
+    /// Vanaf 2027: u moet door het privévertrek van een ander om bij uw eigen ruimte te komen.
+    public var viaPriveVertrekAnder: Bool = false
+    /// Vanaf 2027: een ander moet door uw privévertrek om bij zijn of haar ruimte te komen.
+    public var anderViaEigenPriveVertrek: Bool = false
     public var ruitKleinerDan075: Bool = false
     public var kozijnHogerDan160: Bool = false
     // Prijs
@@ -191,6 +195,10 @@ public struct KamerRegels: Codable, Sendable {
     public struct R12: Codable, Sendable { public let zorgwoningPercentage: Double, videoIntercom: Double, laadpaal: Double; public let bron: String }
     public struct R13: Codable, Sendable {
         public let kleinerDan8m2: Double, viaVertrekVerhuurder: Double, ruitKleinerDan075: Double, kozijnHogerDan160: Double
+        /// Vanaf 2027 (Borv): de huurder bereikt zijn privéruimte alleen via het privévertrek van een ander.
+        public let viaPriveVertrekAnder: Double?
+        /// Vanaf 2027 (Borv): een ander bereikt zijn ruimte alleen via een privévertrek van de huurder.
+        public let anderViaEigenPriveVertrek: Double?
         public let bron: String
     }
     public struct Opslagen: Codable, Sendable {
@@ -215,6 +223,9 @@ public struct KamerRegels: Codable, Sendable {
             return tabel[String(p)]
         }
     }
+
+    /// De regels die op de peildatum gelden.
+    public static func laad(op peildatum: Dag) throws -> KamerRegels { try laad(jaar: peildatum.jaar) }
 
     public static func laad(jaar: Int = 2026) throws -> KamerRegels {
         guard let url = Bundle.module.url(forResource: "wws-onzelfstandig-\(jaar)", withExtension: "json", subdirectory: "rules") else {
@@ -391,6 +402,8 @@ public enum Kamerberekening {
         var p13 = 0.0
         if m2Vertrek < 8 { p13 += r.r13.kleinerDan8m2 }
         if k.alleenViaVertrekVerhuurder { p13 += r.r13.viaVertrekVerhuurder }
+        if k.viaPriveVertrekAnder { p13 += r.r13.viaPriveVertrekAnder ?? 0 }
+        if k.anderViaEigenPriveVertrek { p13 += r.r13.anderViaEigenPriveVertrek ?? 0 }
         if k.ruitKleinerDan075 { p13 += r.r13.ruitKleinerDan075 }
         if k.kozijnHogerDan160 { p13 += r.r13.kozijnHogerDan160 }
         rubriek("13", "Aftrekpunten", p13, [], r.r13.bron)

@@ -312,9 +312,15 @@ public struct Regelset: Codable, Sendable {
         public let tabel: [String: Double]
         /// Puntenaantallen waarbij het bedrag in de bron twijfelachtig is, met uitleg voor de gebruiker.
         public let twijfel: [String: String]?
+        /// Boven 250 punten: bedrag bij 250 plus dit bedrag per extra punt (nil: de bron geeft geen formule).
+        public let boven250PerPunt: Double?
+        public let bij250: Double?
 
         public func bedrag(bijPunten p: Int) -> Double? {
-            tabel[String(max(p, minimumPunten))]
+            if p > 250, let per = boven250PerPunt, let basis = bij250 {
+                return Afronding.centen(basis + per * Double(p - 250))
+            }
+            return tabel[String(max(p, minimumPunten))]
         }
     }
 }

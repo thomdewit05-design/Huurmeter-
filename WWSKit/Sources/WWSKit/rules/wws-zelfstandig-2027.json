@@ -385,7 +385,7 @@
   },
   "maximaleHuurprijs": {
     "minimumPunten": 40,
-    "bron": "HC-BB-Z-2027 bijlage 3 'Maximale huurprijsgrenzen zelfstandige woningen per 1 januari 2027' (40 t/m 250 punten; minder dan 40 punten: € 257,45). Bij 227 en 245 punten staat in de bron '1,552,86' en '1,679,97'; gelezen als € 1.552,86 en € 1.679,97 (passen tussen de buurwaarden). Geen formule voor meer dan 250 punten in deze bron.",
+    "bron": "HC-BB-Z-2027 bijlage 3 'Maximale huurprijsgrenzen zelfstandige woningen per 1 januari 2027' (40 t/m 250 punten; minder dan 40 punten: € 257,45). Bij 227 en 245 punten staat in de bron '1,552,86' en '1,679,97'; gelezen als € 1.552,86 en € 1.679,97 (passen tussen de buurwaarden). Meer dan 250 punten: par. 2.1.6 ('elk punt boven de 250 wordt vermenigvuldigd met het verschil tussen de bedragen [...] bij 249 en 250 punten', in het voorbeeld € 7,06, opgeteld bij € 1.715,26).",
     "twijfel": {
       "96": "Bij 96 punten vermeldt de Huurcommissie € 622,71. Dat wijkt af van het patroon in de tabel (ongeveer € 7 per punt; € 627,71 zou passen) en is mogelijk een tikfout in de bron. Controleer het bedrag in de Huurprijscheck van de Huurcommissie."
     },
@@ -601,6 +601,8 @@
       "248": 1701.17,
       "249": 1708.2,
       "250": 1715.26
-    }
+    },
+    "boven250PerPunt": 7.06,
+    "bij250": 1715.26
   }
 }

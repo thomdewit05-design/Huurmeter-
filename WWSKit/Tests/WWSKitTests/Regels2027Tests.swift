@@ -94,4 +94,49 @@ final class Regels2027Tests: XCTestCase {
         XCTAssertFalse(try regels().segmenten.geverifieerd)
         XCTAssertTrue(try bereken(basisWoning()).waarschuwingen.contains { $0.contains("segmentgrenzen") })
     }
+
+    /// Par. 2.1.6: 255 punten = € 1.715,26 + 5 × € 7,06 = € 1.750,56.
+    func testMeerDan250Punten() throws {
+        XCTAssertEqual(try regels().maximaleHuurprijs.bedrag(bijPunten: 255), 1750.56)
+        // 2026: de bron in de app geeft geen formule.
+        XCTAssertNil(try regels2026().maximaleHuurprijs.bedrag(bijPunten: 255))
+    }
+
+    // MARK: Kamers (onzelfstandig) 2027
+
+    func testKamertabel2027() throws {
+        let r = try KamerRegels.laad(op: peil)
+        XCTAssertEqual(r.regelsetJaar, 2027)
+        let t = r.maximaleHuurprijs
+        XCTAssertEqual(t.tabel.count, 250)
+        XCTAssertEqual(t.bedrag(bijPunten: 1), 10.63)
+        XCTAssertEqual(t.bedrag(bijPunten: 100), 845.96)
+        XCTAssertEqual(t.bedrag(bijPunten: 206), 1421.14)
+        XCTAssertEqual(t.bedrag(bijPunten: 216), 1475.46)
+        XCTAssertEqual(t.bedrag(bijPunten: 240), 1605.68)
+        XCTAssertEqual(t.bedrag(bijPunten: 250), 1659.95)
+        XCTAssertEqual(t.bedrag(bijPunten: 252), 1670.81)
+        XCTAssertEqual(try KamerRegels.laad(op: Dag(2026, 12, 31)).regelsetJaar, 2026)
+        XCTAssertEqual(r.corop.perPeildatum.keys.sorted(), ["2025-01-01"])
+    }
+
+    func testKamerAftrekToegangViaPrivevertrek() throws {
+        let r = try KamerRegels.laad(op: peil)
+        var k = KamerInvoer()
+        k.priveVertrekken = 14; k.verwarmdePriveVertrekken = 1; k.bouwjaar = 2005
+        func aftrek(_ k: KamerInvoer) throws -> Double? {
+            try Kamerberekening.bereken(k, regels: r, peildatum: peil).rubrieken.first { $0.nummer == "13" }?.punten
+        }
+        XCTAssertEqual(try aftrek(k), 0)
+        k.viaPriveVertrekAnder = true
+        XCTAssertEqual(try aftrek(k), -4)
+        k.anderViaEigenPriveVertrek = true
+        XCTAssertEqual(try aftrek(k), -8)
+        // De oude regel (via een vertrek van de verhuurder) telt in 2027 niet meer apart.
+        k.alleenViaVertrekVerhuurder = true
+        XCTAssertEqual(try aftrek(k), -8)
+        // Los bad en losse douche: 3 + 5 = 8 punten.
+        var b = KamerInvoer(); b.sanitair = [KamerSanitair(douches: 1, baden: 1, kamers: 1)]
+        XCTAssertEqual(try Kamerberekening.bereken(b, regels: r, peildatum: peil).rubrieken.first { $0.nummer == "6" }?.punten, 8)
+    }
 }

@@ -157,3 +157,45 @@ Stand: 15-11-2026. Geraadpleegde bronnen: zie [BRONNEN.md](BRONNEN.md).
     (advies € 9,99, zie docs/PRIJS.md). Pas in App Store Connect naam en beschrijving van het product
     `nl.huurmeter.app.dossier` aan naar "Volledige uitkomst" (het ID blijft hetzelfde). Wie de app al kocht voor
     dossier en brief, krijgt de maximale huur er automatisch bij.
+
+## I. Regels 2027 (bijgewerkt op 15-12-2026)
+
+Bron: de beleidsboeken Waarderingsstelsel zelfstandige en onzelfstandige woonruimte van de Huurcommissie, versie
+januari 2027, en het nieuwsbericht van 29-10-2026 over het Besluit optimalisatie regelgeving voor de verhuur (Borv,
+Stb. 2026, 267). De wettekst zelf (wetten.overheid.nl) was niet te raadplegen: de site laat geen automatische
+downloads meer toe. Controleer de regelbestanden tegen de wettekst zodra dat kan.
+
+**Verwerkt** (`wws-zelfstandig-2027.json`, `wws-onzelfstandig-2027.json`, geldig vanaf 1-1-2027):
+- huurprijstabellen per 1-1-2027 (zelfstandig 40–250 punten, kamers 1–250 punten, formule boven 250 punten);
+- zelfstandig: geen aftrek meer zonder buitenruimte; los bad + losse douche tellen apart (10 punten),
+  bad/douchecombinatie 7; klein rijksmonument (< 40 m²) deler € 233; minimale WOZ-waarde als ondergrens;
+  WOZ-prijsopslag bij toepassing van de cap op de WOZ;
+- kamers: aftrek van 4 punten per situatie bij toegang via andermans privévertrek en omgekeerd (vervangt de regel
+  over een vertrek van de verhuurder).
+
+**Nog niet gepubliceerd op 15-12-2026 – niet geschat, aanvullen zodra bekend** (de minister stelt ze eind december vast):
+1. Kengetallen WOZ voor beschikkingen 2027 (waardepeildatum 1-1-2026): onderdeel I en II, kleine nieuwbouw en klein
+   rijksmonument. Tot die tijd kan de app in 2027 alleen rekenen met de WOZ-beschikking 2026 (waardepeildatum 1-1-2025).
+2. Minimale WOZ-waarde per 1-1-2027. Zonder WOZ-waarde kan de app in 2027 dus niet rekenen (melding); met een
+   WOZ-waarde volgt een waarschuwing dat het minimum nog onbekend is.
+3. COROP-gemiddelden voor kamers met waardepeildatum 1-1-2026.
+4. Huurverhogingspercentages 2027 voor midden- en vrije sector (de huurverhogingscheck gebruikt nog de regels 2026;
+   sociale huur loopt tot 1-7-2027).
+5. Grens sociale huur 2027 (huurtoeslaggrens): 143 punten overgenomen van 2026, gemarkeerd als niet geverifieerd;
+   de app toont daarbij een waarschuwing.
+
+**Twijfel in de bron**
+6. Huurprijstabel zelfstandig, 96 punten: de Huurcommissie vermeldt € 622,71; het patroon wijst op € 627,71.
+   De gepubliceerde waarde is overgenomen en de app waarschuwt bij precies 96 punten. Navragen of nalezen in de
+   Uitvoeringsregeling.
+7. In beide tabellen stonden verkeerde scheidingstekens (bijv. "1,552,86"); die zijn gelezen als € 1.552,86 enz.
+   Er is geen cijfer gewijzigd.
+
+**Nog niet verwerkt**
+8. De Borv-regels gelden voor contracten die vanaf 1-1-2027 ingaan en voor huurverlagingsvoorstellen met een
+   ingangsdatum vanaf 1-1-2027. De app kiest de regels nu op de datum van vandaag, niet op de ingangsdatum van het contract.
+9. Wet toekomstbestendige Huurcommissie en Wet modernisering servicekosten (per 1-1-2027): gevolgen voor het
+   stappenplan (o.a. schriftelijke gebrekenmelding, verzettermijn 6 weken), de gebrekenlijst en de servicekosten-check
+   (o.a. glasbewassing, normbedragen) zijn nog niet verwerkt; de app gebruikt daar de teksten van 2026.
+10. Overige Borv-wijzigingen die de beleidsboeken noemen maar hier niet zijn nagelopen: wastafels in verkeers- en
+    buitenruimtes, minimale oppervlakte parkeerplaats (11,5 m²), verduidelijking/aftopping verwarming bij kamers.

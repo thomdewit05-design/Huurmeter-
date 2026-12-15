@@ -1531,6 +1531,16 @@
         }
       }
     },
+    "Een ander moet door uw privékamer om bij zijn of haar ruimte te komen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone else has to pass through your private room to reach their space"
+          }
+        }
+      }
+    },
     "Een bad en douche als één geheel, zoals een bad met een vaste douchewand. Een los bad en een losse douche vult u hierboven apart in.": {
       "localizations": {
         "en": {
@@ -6187,6 +6197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You may inspect the receipts and invoices behind the statement."
+          }
+        }
+      }
+    },
+    "U moet door de privékamer van een ander om bij uw eigen ruimte te komen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have to pass through someone else's private room to reach your own space"
           }
         }
       }
